@@ -7,7 +7,7 @@ const LOG_LEVEL = process.env.LOG_LEVEL as LogLevel || "info";
 
 export const mastra = new Mastra({
   agents: { 
-    chatAgent
+    "Romanian Pronunciation Agent": chatAgent
   },
   storage: new LibSQLStore({
     url: ":memory:"

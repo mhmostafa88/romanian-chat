@@ -8,7 +8,7 @@ import { z } from "zod";
 type AgentState = z.infer<typeof AgentStateSchema>;
 
 export default function CopilotKitPage() {
-  const themeColor = "#6366f1";
+  const themeColor = "#dc2626"; // Romanian red color
 
   return (
     <main style={{ "--copilot-kit-primary-color": themeColor } as CopilotKitCSSProperties}>
@@ -17,8 +17,8 @@ export default function CopilotKitPage() {
         clickOutsideToClose={false}
         defaultOpen={true}
         labels={{
-          title: "Romanian Chat",
-          initial: "👋 Hi! I'm a simple chatbot. I can chat about anything you'd like to discuss.\n\nTry asking me about:\n- Your interests or hobbies\n- General questions\n- Just having a casual conversation\n\nWhat would you like to chat about?"
+          title: "Romanian Pronunciation Assistant",
+          initial: "Bună ziua! 👋 I'm your Romanian pronunciation assistant. I can help you with:\n\n🗣️ **Word Analysis** - Break down words into syllables and stress patterns\n📝 **Pronunciation Rules** - Explain specific Romanian pronunciation patterns\n🔤 **Phonetic Transcription** - Convert text to IPA notation\n\nTry asking me:\n- \"How do you pronounce mulțumesc?\"\n- \"What are the pronunciation rules for ț?\"\n- \"Can you give me the IPA for bună ziua?\"\n- \"Analyze the word făină\"\n\nCe doriți să învățați? (What would you like to learn?)"
         }}
       />
     </main>
@@ -28,11 +28,11 @@ export default function CopilotKitPage() {
 function MainContent({ themeColor }: { themeColor: string }) {
   // 🪁 Shared State: https://docs.copilotkit.ai/coagents/shared-state
   const {state} = useCoAgent<AgentState>({
-    name: "Simple Chat Agent",
+    name: "Romanian Pronunciation Agent",
     initialState: {
       conversationHistory: [],
       userPreferences: {
-        favoriteTopics: []
+        favoriteTopics: ["pronunciation", "phonetics", "Romanian language"]
       }
     },
   })
@@ -43,31 +43,32 @@ function MainContent({ themeColor }: { themeColor: string }) {
       className="h-screen w-screen flex justify-center items-center flex-col transition-colors duration-300"
     >
       <div className="bg-white/20 backdrop-blur-md p-8 rounded-2xl shadow-xl max-w-2xl w-full">
-        <h1 className="text-4xl font-bold text-white mb-2 text-center">Romanian Chat</h1>
+        <h1 className="text-4xl font-bold text-white mb-2 text-center">Romanian Pronunciation Assistant</h1>
         <p className="text-gray-200 text-center italic mb-6">
-          A simple multi-client chatbot built with Mastra + CopilotKit
+          Master Romanian pronunciation with AI-powered tools
         </p>
         <hr className="border-white/20 my-6" />
         
         <div className="space-y-4">
           <div className="bg-white/10 p-4 rounded-lg">
-            <h3 className="text-white font-semibold mb-2">💬 Chat Status</h3>
+            <h3 className="text-white font-semibold mb-2">🎯 Pronunciation Tools</h3>
             <p className="text-gray-200">
               Conversation history: {state.conversationHistory?.length || 0} messages
             </p>
             {state.userPreferences?.favoriteTopics?.length > 0 && (
               <p className="text-gray-200">
-                Favorite topics: {state.userPreferences.favoriteTopics.join(", ")}
+                Focus areas: {state.userPreferences.favoriteTopics.join(", ")}
               </p>
             )}
           </div>
           
           <div className="bg-white/10 p-4 rounded-lg">
-            <h3 className="text-white font-semibold mb-2">🌐 Multi-Client Architecture</h3>
-            <p className="text-gray-200 text-sm">
-              This chatbot demonstrates shared state across multiple interfaces. 
-              You can chat here in the web interface or use the CLI for the same conversation!
-            </p>
+            <h3 className="text-white font-semibold mb-2">🔧 Available Tools</h3>
+            <ul className="text-gray-200 text-sm space-y-1">
+              <li>• Word Analysis - Syllables, stress, diacritics</li>
+              <li>• Pronunciation Rules - Pattern explanations</li>
+              <li>• Phonetic Transcription - IPA conversion</li>
+            </ul>
           </div>
         </div>
       </div>

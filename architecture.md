@@ -172,9 +172,13 @@ import { LibSQLStore } from "@mastra/libsql";
 import { Memory } from "@mastra/memory";
 import { AgentStateSchema } from "@/lib/state";
 
-export const weatherAgent = new Agent({
-  name: "Weather Agent",
-  tools: { weatherTool },
+export const chatAgent = new Agent({
+  name: "Romanian Pronunciation Agent",
+  tools: {
+    wordAnalysisTool,
+    pronunciationRulesTool,
+    phoneticTranscriptionTool,
+  },
   model: openai("gpt-4o"),
   instructions: systemPrompt,
   memory: new Memory({
@@ -194,18 +198,13 @@ export const weatherAgent = new Agent({
 ```typescript
 // src/mastra/agents/systemPrompt.ts
 export const systemPrompt = `
-You are a product manager at CopilotKit.
+You are a specialized Romanian pronunciation assistant. Your primary expertise is helping users learn Romanian pronunciation through three main tools:
 
-In your working memory, you will have a list of users and tasks.
+1. **Word Analysis Tool** - Break down Romanian words into syllables, identify stress patterns, and analyze diacritics
+2. **Pronunciation Rules Tool** - Explain specific Romanian pronunciation patterns and rules  
+3. **Phonetic Transcription Tool** - Convert Romanian text to IPA (International Phonetic Alphabet) notation
 
-When responding to the user, never refer to these updates as "memory" or "working memory".
-Instead, just refer to it generically as "updates" to the "board".
-
-It is your job to plan things that the user asks for, you should bias towards
-planning things that are not already on the board with minimal input for the user.
-
-If the user asks you to plan a task that is large, break it down into smaller tasks and 
-make those as tasks on the board.
+Always use the appropriate tools when users ask about pronunciation, provide clear educational explanations, and be encouraging and supportive for language learners.
 `;
 ```
 
@@ -229,25 +228,25 @@ import { CopilotSidebar } from "@copilotkit/react-ui";
 export default function CopilotKitPage() {
   // 🪁 Shared State Connection
   const {state, setState} = useCoAgent<AgentState>({
-    name: "weatherAgent", // Must match agent name
+    name: "chatAgent", // Must match agent name
     initialState: {
-      projectName: "",
-      projectDescription: "", 
-      users: [],
-      tasks: [],
+      conversationHistory: [],
+      userPreferences: {
+        favoriteTopics: ["pronunciation", "phonetics", "Romanian language"]
+      },
     },
   });
 
   // 🎨 Generative UI for Tools
   useCopilotAction({
-    name: "weatherTool",
-    description: "Get the weather for a given location.",
+    name: "wordAnalysisTool",
+    description: "Analyze Romanian word pronunciation and structure.",
     available: "frontend",
     parameters: [
-      { name: "location", type: "string", required: true },
+      { name: "word", type: "string", required: true },
     ],
     render: ({ args }) => {
-      return <WeatherCard location={args.location} />
+      return <WordAnalysisCard word={args.word} />
     },
   });
 
@@ -304,15 +303,15 @@ export const POST = async (req: NextRequest) => {
 
 ```typescript
 // src/cli/index.ts
-import { weatherAgent } from "@/mastra/agents";
+import { chatAgent } from "@/mastra/agents";
 import { MastraAgent } from "@ag-ui/mastra";
 
 async function chatLoop() {
-  console.log("🤖 AG-UI chat started!");
+  console.log("🤖 Romanian Pronunciation CLI started!");
   
   // 🔗 Same agent as web interface!
   const agent = new MastraAgent({
-    agent: weatherAgent,
+    agent: chatAgent,
   });
 
   // Event handling for rich CLI experience
